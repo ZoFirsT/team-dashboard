@@ -1,0 +1,14 @@
+{
+  "project": {
+    "name": "Tiny",
+    "subtitle": "Team Dashboard"
+  },
+  "groups": [
+    { "key": "team", "label": "TEAM" }
+  ],
+  "agents": [
+    { "name": "lead",     "label": "Lead",     "group": "team", "role": "manager" },
+    { "name": "engineer", "label": "Engineer", "group": "team" },
+    { "name": "reviewer", "label": "Reviewer", "group": "team" }
+  ]
+}

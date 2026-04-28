@@ -1,0 +1,14 @@
+.github/
+.team-dashboard-sessions/
+sessions/
+test/
+node_modules/
+*.log
+.env
+.env.local
+.editorconfig
+.nvmrc
+CONTRIBUTING.md
+CODE_OF_CONDUCT.md
+SECURITY.md
+.DS_Store

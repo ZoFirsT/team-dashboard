@@ -1,0 +1,29 @@
+{
+  "$schema": "../docs/roster.schema.json",
+  "project": {
+    "name": "Claude Team",
+    "subtitle": "Team Dashboard",
+    "accent": "#22c55e"
+  },
+  "groups": [
+    { "key": "leadership", "label": "LEADERSHIP" },
+    { "key": "engineering", "label": "ENGINEERING" },
+    { "key": "quality", "label": "QUALITY" },
+    { "key": "support", "label": "SUPPORT" }
+  ],
+  "agents": [
+    { "name": "chief", "label": "Chief", "group": "leadership", "role": "manager" },
+    { "name": "lead",  "label": "Tech Lead", "group": "leadership", "role": "manager" },
+    { "name": "planner", "label": "Planner", "group": "leadership" },
+    { "name": "designer", "label": "Designer", "group": "leadership" },
+    { "name": "backend", "label": "Backend", "group": "engineering" },
+    { "name": "frontend", "label": "Frontend", "group": "engineering" },
+    { "name": "database", "label": "Database", "group": "engineering" },
+    { "name": "devops",  "label": "DevOps", "group": "engineering" },
+    { "name": "security", "label": "Security", "group": "quality" },
+    { "name": "qa",       "label": "QA", "group": "quality" },
+    { "name": "reviewer", "label": "Reviewer", "group": "quality" },
+    { "name": "writer",   "label": "Writer", "group": "support" },
+    { "name": "researcher", "label": "Researcher", "group": "support" }
+  ]
+}

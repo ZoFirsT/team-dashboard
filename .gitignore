@@ -1,0 +1,11 @@
+node_modules/
+.team-dashboard-sessions/
+sessions/
+*.log
+.DS_Store
+.env
+.env.local
+coverage/
+dist/
+.idea/
+.vscode/

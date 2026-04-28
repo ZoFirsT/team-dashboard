@@ -1,0 +1,18 @@
+{
+  "project": {
+    "name": "ResearchLab",
+    "subtitle": "Team Dashboard",
+    "accent": "#a78bfa"
+  },
+  "groups": [
+    { "key": "lead", "label": "PRINCIPAL" },
+    { "key": "team", "label": "RESEARCHERS" }
+  ],
+  "agents": [
+    { "name": "pi",          "label": "PI",          "group": "lead", "role": "manager" },
+    { "name": "researcher",  "label": "Researcher",  "group": "team" },
+    { "name": "data",        "label": "Data",        "group": "team" },
+    { "name": "modeler",     "label": "Modeler",     "group": "team" },
+    { "name": "writer",      "label": "Writer",      "group": "team" }
+  ]
+}

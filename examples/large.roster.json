@@ -1,0 +1,43 @@
+{
+  "project": {
+    "name": "BigCorp",
+    "subtitle": "Engineering Org",
+    "accent": "#60a5fa"
+  },
+  "groups": [
+    { "key": "leadership",  "label": "LEADERSHIP" },
+    { "key": "platform",    "label": "PLATFORM" },
+    { "key": "product",     "label": "PRODUCT" },
+    { "key": "data",        "label": "DATA" },
+    { "key": "quality",     "label": "QUALITY" },
+    { "key": "support",     "label": "SUPPORT" }
+  ],
+  "agents": [
+    { "name": "cto",          "label": "CTO",       "group": "leadership", "role": "manager" },
+    { "name": "vp-eng",       "label": "VP Eng",    "group": "leadership", "role": "manager" },
+    { "name": "tech-lead",    "label": "Tech Lead", "group": "leadership" },
+    { "name": "pm",           "label": "PM",        "group": "leadership" },
+
+    { "name": "infra",        "label": "Infra",     "group": "platform" },
+    { "name": "sre",          "label": "SRE",       "group": "platform" },
+    { "name": "platform",     "label": "Platform",  "group": "platform" },
+    { "name": "devex",        "label": "DevEx",     "group": "platform" },
+
+    { "name": "backend",      "label": "Backend",   "group": "product" },
+    { "name": "frontend",     "label": "Frontend",  "group": "product" },
+    { "name": "mobile",       "label": "Mobile",    "group": "product" },
+    { "name": "designer",     "label": "Designer",  "group": "product" },
+
+    { "name": "data-eng",     "label": "DataEng",   "group": "data" },
+    { "name": "ml",           "label": "ML",        "group": "data" },
+    { "name": "analytics",    "label": "Analytics", "group": "data" },
+
+    { "name": "security",     "label": "Security",  "group": "quality" },
+    { "name": "qa",           "label": "QA",        "group": "quality" },
+    { "name": "code-review",  "label": "Reviewer",  "group": "quality" },
+
+    { "name": "writer",       "label": "Writer",    "group": "support" },
+    { "name": "i18n",         "label": "i18n",      "group": "support" },
+    { "name": "support-eng",  "label": "Support",   "group": "support" }
+  ]
+}

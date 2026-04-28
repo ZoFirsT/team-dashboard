@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>Team Dashboard</title>
+  <meta name="description" content="Real-time observability for Claude Code agent sessions. See every prompt, agent spawn, and tool call as it happens." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#office">Skip to dashboard</a>
+
+  <div class="alert-flash" id="alert-flash" aria-hidden="true"></div>
+  <div class="toasts" id="toasts" role="region" aria-live="polite" aria-label="Notifications"></div>
+
+  <header class="topbar" role="banner">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <rect x="2" y="2"  width="2" height="12" />
+        <rect x="4" y="7"  width="2" height="2"  />
+        <rect x="6" y="6"  width="2" height="2"  />
+        <rect x="6" y="9"  width="2" height="2"  />
+        <rect x="8" y="5"  width="2" height="2"  />
+        <rect x="8" y="10" width="2" height="2"  />
+        <rect x="10" y="4" width="2" height="2"  />
+        <rect x="10" y="11" width="2" height="2" />
+        <rect x="12" y="3" width="2" height="2"  />
+        <rect x="12" y="12" width="2" height="2" />
+      </svg>
+      <div class="wordmark">
+        <span class="brand-name" id="brand-name">Loading…</span>
+        <span class="brand-sub" id="brand-sub">Team Dashboard</span>
+      </div>
+    </div>
+
+    <nav class="meta" aria-label="Session statistics">
+      <ul class="stats" role="list">
+        <li class="stat"><span class="stat-num" id="c-events">0</span><span class="stat-label">events</span></li>
+        <li class="stat"><span class="stat-num" id="c-tools">0</span><span class="stat-label">tools</span></li>
+        <li class="stat"><span class="stat-num" id="c-spawns">0</span><span class="stat-label">spawns</span></li>
+        <li class="stat"><span class="stat-num" id="c-prompts">0</span><span class="stat-label">prompts</span></li>
+        <li class="stat stat-err zero"><span class="stat-num" id="c-errors">0</span><span class="stat-label">errors</span></li>
+        <li class="stat stat-time"><span class="stat-num" id="c-uptime">0s</span><span class="stat-label">uptime</span></li>
+      </ul>
+
+      <div class="topbar-actions">
+        <button type="button" class="iconbtn" id="btn-mute" title="Mute error alerts (m)" aria-pressed="false" aria-label="Mute error sound">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6v4h2l3 3V3L5 6H3zm9.5 2a3.5 3.5 0 0 0-1.7-3l-.7 1.3A2 2 0 0 1 11 8a2 2 0 0 1-.9 1.7l.7 1.3A3.5 3.5 0 0 0 12.5 8z" fill="currentColor"/></svg>
+        </button>
+        <button type="button" class="iconbtn" id="btn-pause" title="Pause animations (p)" aria-pressed="false" aria-label="Pause animations">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="4" y="3" width="3" height="10" fill="currentColor"/><rect x="9" y="3" width="3" height="10" fill="currentColor"/></svg>
+        </button>
+        <button type="button" class="iconbtn" id="btn-gantt" title="Toggle timeline (t)" aria-pressed="false" aria-label="Toggle timeline drawer">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="2" y="3" width="9" height="2" fill="currentColor"/><rect x="2" y="7" width="12" height="2" fill="currentColor"/><rect x="2" y="11" width="6" height="2" fill="currentColor"/></svg>
+        </button>
+        <button type="button" class="iconbtn" id="btn-export" title="Export current session (e)" aria-label="Export session JSON">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 1v8m0 0L5 6m3 3 3-3M2 11v3h12v-3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="iconbtn" id="btn-help" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" fill="none"/><path d="M6.5 6.5a1.5 1.5 0 1 1 2 1.4c-.5.2-1 .5-1 1.1v.5M8 12v.01" stroke="currentColor" fill="none" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="conn" id="conn-status" data-state="connecting" role="status" aria-live="polite">
+        <span class="conn-dot" aria-hidden="true"></span>
+        <span class="conn-text">connecting</span>
+      </div>
+    </nav>
+  </header>
+
+  <main class="layout" id="office">
+    <section class="office" aria-label="Live team activity visualization">
+      <div class="office-frame">
+        <canvas id="canvas" width="1024" height="800" aria-label="Pixel-art office showing each agent's current activity state" tabindex="0"></canvas>
+        <div class="office-skeleton" id="skeleton" aria-hidden="true">
+          <span class="sk-row"></span>
+          <span class="sk-row"></span>
+          <span class="sk-row"></span>
+        </div>
+        <div class="canvas-tooltip" id="canvas-tooltip" hidden></div>
+
+        <div class="replay-bar" id="replay-bar" hidden>
+          <button type="button" class="replay-btn" id="replay-play">▶</button>
+          <input type="range" id="replay-scrub" min="0" max="100" value="0" aria-label="Replay position" />
+          <span class="replay-time" id="replay-time">00:00 / 00:00</span>
+          <select id="replay-speed" aria-label="Replay speed">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+            <option value="8">8×</option>
+          </select>
+          <button type="button" class="replay-btn replay-exit" id="replay-exit" title="Exit replay">×</button>
+        </div>
+
+        <div class="live-pill" id="live-pill"><span class="live-dot"></span>LIVE</div>
+      </div>
+
+      <div class="resize-handle" id="resize-handle" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" tabindex="0"></div>
+    </section>
+
+    <aside class="sidebar" id="sidebar" aria-label="Side panel">
+      <nav class="tabs" role="tablist" aria-label="Side panel tabs">
+        <button role="tab" class="tab" data-tab="activity" aria-selected="true" aria-controls="tab-activity" id="tab-btn-activity">Activity</button>
+        <button role="tab" class="tab" data-tab="agent" aria-selected="false" aria-controls="tab-agent" id="tab-btn-agent">Agent</button>
+        <button role="tab" class="tab" data-tab="stats" aria-selected="false" aria-controls="tab-stats" id="tab-btn-stats">Stats</button>
+        <button role="tab" class="tab" data-tab="sessions" aria-selected="false" aria-controls="tab-sessions" id="tab-btn-sessions">Sessions</button>
+      </nav>
+
+      <section class="tab-panel active" role="tabpanel" id="tab-activity" aria-labelledby="tab-btn-activity">
+        <div class="filter-bar">
+          <div class="search">
+            <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" fill="none"/><path d="M11 11l3 3" stroke="currentColor" stroke-linecap="round"/></svg>
+            <input type="search" id="log-search" placeholder="Filter log… (/)" aria-label="Filter activity log" />
+            <button type="button" class="search-clear" id="log-search-clear" aria-label="Clear filter" hidden>×</button>
+          </div>
+          <div class="chips" role="group" aria-label="Filter by event kind">
+            <button type="button" class="chip" data-chip="all" aria-pressed="true">All</button>
+            <button type="button" class="chip" data-chip="user_prompt" aria-pressed="false"><span class="chip-dot" data-kind="user_prompt"></span>prompt</button>
+            <button type="button" class="chip" data-chip="agent_start" aria-pressed="false"><span class="chip-dot" data-kind="agent_start"></span>spawn</button>
+            <button type="button" class="chip" data-chip="tool_start" aria-pressed="false"><span class="chip-dot" data-kind="tool_start"></span>tool</button>
+            <button type="button" class="chip" data-chip="tool_done" aria-pressed="false"><span class="chip-dot" data-kind="tool_done"></span>done</button>
+            <button type="button" class="chip" data-chip="error" aria-pressed="false"><span class="chip-dot" data-kind="error"></span>error</button>
+          </div>
+          <div class="filter-meta" id="filter-meta" hidden></div>
+        </div>
+        <ol class="log" id="log" aria-live="polite" aria-relevant="additions"></ol>
+      </section>
+
+      <section class="tab-panel" role="tabpanel" id="tab-agent" aria-labelledby="tab-btn-agent" hidden>
+        <div class="agent-empty" id="agent-empty">
+          <p class="muted">Click any character on the canvas to inspect them.</p>
+        </div>
+        <div class="agent-detail" id="agent-detail" hidden>
+          <header class="agent-detail-head">
+            <div>
+              <h3 id="agent-name">—</h3>
+              <p class="agent-role muted" id="agent-role">—</p>
+            </div>
+            <span class="agent-state" id="agent-state-pill" data-state="idle">idle</span>
+          </header>
+          <dl class="agent-stats">
+            <div><dt>Tool calls</dt><dd id="agent-tool-calls">0</dd></div>
+            <div><dt>Spawns</dt><dd id="agent-spawn-count">0</dd></div>
+            <div><dt>Errors</dt><dd id="agent-error-count">0</dd></div>
+            <div><dt>Active</dt><dd id="agent-active-time">0s</dd></div>
+            <div><dt>Last tool</dt><dd id="agent-last-tool">—</dd></div>
+            <div><dt>Last duration</dt><dd id="agent-last-ms">—</dd></div>
+          </dl>
+          <div class="agent-now" id="agent-now" hidden>
+            <span class="now-label">Now:</span>
+            <code id="agent-now-tool">—</code>
+            <span class="muted" id="agent-now-target"></span>
+          </div>
+          <h4 class="agent-section-head">Recent tools</h4>
+          <ul class="recent-tools" id="recent-tools"></ul>
+          <h4 class="agent-section-head">Activity in log</h4>
+          <ol class="log mini" id="agent-log"></ol>
+        </div>
+      </section>
+
+      <section class="tab-panel" role="tabpanel" id="tab-stats" aria-labelledby="tab-btn-stats" hidden>
+        <h4 class="agent-section-head">Top tools</h4>
+        <ul class="bar-list" id="top-tools"></ul>
+        <h4 class="agent-section-head">Top agents</h4>
+        <ul class="bar-list" id="top-agents"></ul>
+        <h4 class="agent-section-head">Spawn graph <span class="muted small">(last 200)</span></h4>
+        <ul class="spawn-list" id="spawn-list"></ul>
+      </section>
+
+      <section class="tab-panel" role="tabpanel" id="tab-sessions" aria-labelledby="tab-btn-sessions" hidden>
+        <div class="sessions-head">
+          <span class="muted small" id="sessions-count">—</span>
+          <button type="button" class="link-btn" id="sessions-refresh">refresh</button>
+        </div>
+        <ul class="sessions" id="sessions-list"></ul>
+      </section>
+    </aside>
+  </main>
+
+  <div class="gantt-drawer" id="gantt-drawer" hidden aria-label="Activity timeline">
+    <div class="gantt-head">
+      <h3>Timeline</h3>
+      <span class="muted small">last 60s · per-agent activity</span>
+      <button type="button" class="iconbtn small" id="btn-gantt-close" aria-label="Close timeline">×</button>
+    </div>
+    <canvas id="gantt-canvas" width="1200" height="220"></canvas>
+  </div>
+
+  <div class="modal" id="help-modal" hidden role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-card">
+      <header class="modal-head">
+        <h2 id="help-title">Keyboard shortcuts</h2>
+        <button type="button" class="iconbtn" id="btn-help-close" aria-label="Close">×</button>
+      </header>
+      <ul class="shortcuts">
+        <li><kbd>/</kbd><span>Focus log filter</span></li>
+        <li><kbd>Esc</kbd><span>Clear filter / close panel</span></li>
+        <li><kbd>1</kbd>–<kbd>4</kbd><span>Switch sidebar tab</span></li>
+        <li><kbd>t</kbd><span>Toggle timeline drawer</span></li>
+        <li><kbd>p</kbd><span>Pause / resume animations</span></li>
+        <li><kbd>m</kbd><span>Mute error alerts</span></li>
+        <li><kbd>e</kbd><span>Export current session</span></li>
+        <li><kbd>r</kbd><span>Refresh sessions list</span></li>
+        <li><kbd>?</kbd><span>Open this dialog</span></li>
+        <li><kbd>Click</kbd><span>Inspect agent on canvas</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

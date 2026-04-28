@@ -1,0 +1,57 @@
+{
+  "name": "team-dashboard",
+  "version": "1.0.0",
+  "description": "Live pixel-art office dashboard for Claude Code agent sessions — drop-in observability for any project.",
+  "type": "module",
+  "main": "server/index.js",
+  "bin": {
+    "team-dashboard": "bin/team-dashboard.js"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test test/",
+    "test:smoke": "node test/smoke.js"
+  },
+  "keywords": [
+    "claude",
+    "claude-code",
+    "agent",
+    "observability",
+    "dashboard",
+    "pixel-art",
+    "telemetry",
+    "devtool",
+    "team",
+    "websocket",
+    "real-time"
+  ],
+  "author": "ZoFirsT",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ZoFirsT/team-dashboard.git"
+  },
+  "homepage": "https://github.com/ZoFirsT/team-dashboard#readme",
+  "bugs": {
+    "url": "https://github.com/ZoFirsT/team-dashboard/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "ws": "8.18.0"
+  },
+  "files": [
+    "bin/",
+    "server/",
+    "public/",
+    "config/",
+    "hooks/",
+    "examples/",
+    "docs/",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ]
+}

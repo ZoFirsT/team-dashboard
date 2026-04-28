@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Test (Node ${{ matrix.node }} / ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+        os: [ubuntu-latest, macos-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Syntax check
+        run: |
+          node --check server/index.js
+          node --check public/app.js
+          node --check bin/team-dashboard.js
+          for f in hooks/*.sh; do bash -n "$f"; done
+
+      - name: Smoke test
+        run: |
+          # Start server in background
+          TEAM_DASHBOARD_PORT=4444 \
+          TEAM_DASHBOARD_ROSTER=examples/dev-team.roster.json \
+            node server/index.js &
+          SERVER_PID=$!
+
+          # Wait for ready
+          for i in $(seq 1 20); do
+            if curl -fs http://127.0.0.1:4444/health >/dev/null 2>&1; then break; fi
+            sleep 0.2
+          done
+
+          # Verify endpoints
+          curl -fsS http://127.0.0.1:4444/health
+          echo
+          curl -fsS http://127.0.0.1:4444/config > /dev/null
+          curl -fsS http://127.0.0.1:4444/state > /dev/null
+
+          # Compact protocol round-trip
+          curl -fsS -X POST -H 'content-type: application/json' \
+            -d '{"k":"B"}' http://127.0.0.1:4444/event
+          curl -fsS -X POST -H 'content-type: application/json' \
+            -d '{"k":"S","a":"backend","p":"tech-lead"}' http://127.0.0.1:4444/event
+          curl -fsS -X POST -H 'content-type: application/json' \
+            -d '{"k":"T","a":"backend","T":"Edit","g":"x.ts"}' http://127.0.0.1:4444/event
+          curl -fsS -X POST -H 'content-type: application/json' \
+            -d '{"k":"t","a":"backend","T":"Edit","o":true}' http://127.0.0.1:4444/event
+
+          # Verify state was mutated correctly
+          STATE=$(curl -fsS http://127.0.0.1:4444/stats)
+          echo "$STATE" | node -e '
+            const s = JSON.parse(require("fs").readFileSync(0, "utf8"));
+            if (s.counters.events < 4) { console.error("expected events>=4, got", s.counters.events); process.exit(1); }
+            if (s.counters.toolCalls < 1) { console.error("expected toolCalls>=1"); process.exit(1); }
+            if (s.counters.agentSpawns < 1) { console.error("expected agentSpawns>=1"); process.exit(1); }
+            if (!s.toolStats.Edit) { console.error("expected toolStats.Edit"); process.exit(1); }
+            if (!s.spawnGraph.find(e => e.from === "tech-lead" && e.to === "backend")) {
+              console.error("expected spawnGraph tech-lead → backend"); process.exit(1);
+            }
+            console.log("✓ state correct:", JSON.stringify(s.counters));
+          '
+
+          kill $SERVER_PID || true
+
+      - name: CLI invocation
+        run: |
+          node bin/team-dashboard.js --version
+          node bin/team-dashboard.js --help | head -5
