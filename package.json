@@ -40,7 +40,7 @@
     "node": ">=22"
   },
   "dependencies": {
-    "ws": "8.18.0"
+    "ws": "8.23.0"
   },
   "files": [
     "bin/",
